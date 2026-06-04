@@ -1,0 +1,32 @@
+.integration-table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: #6c757d;
+}
+
+.integration-table input {
+    border: none;
+    background: transparent;
+    text-align: center;
+    width: 100%;
+}
+
+.integration-table input:focus {
+    background: #fff;
+    outline: 2px solid #0d1233;
+    border-radius: 4px;
+}
+
+.result-badge {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+
+.method-card {
+    transition: transform 0.2s;
+}
+
+.method-card:hover {
+    transform: translateY(-5px);
+}

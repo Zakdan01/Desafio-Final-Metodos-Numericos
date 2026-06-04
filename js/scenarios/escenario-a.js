@@ -1,0 +1,205 @@
+const EscenarioA = {
+    matrixSize: 3,
+    
+    init() {
+        const container = document.getElementById('content-a');
+        container.innerHTML = `
+            <div class="problem-context mb-4 p-3 border-start border-4 border-primary bg-light rounded">
+                <h6 class="fw-bold text-dark-blue"><i class="bi bi-geo-alt-fill me-2"></i>Problema Real: Optimización del Suministro</h6>
+                <p class="small mb-0 text-dark">Durante una crisis logística, los centros de distribución deben repartir suministros limitados a múltiples zonas de demanda. Este escenario modela el flujo de bienes desde 3 almacenes hacia 3 zonas críticas, donde las restricciones de transporte y los costos operativos generan un sistema de ecuaciones lineales que debe resolverse para encontrar el equilibrio exacto de abastecimiento.</p>
+            </div>
+
+            <div class="instructions mb-4">
+                <h5><i class="bi bi-info-circle me-2"></i>Guía de Simulación de Abastecimiento</h5>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4"><div class="p-2 border rounded bg-white shadow-sm h-100"><strong class="text-primary small d-block">Distribuidores</strong><span class="x-small text-muted">Centros de envío.</span></div></div>
+                    <div class="col-md-4"><div class="p-2 border rounded bg-white shadow-sm h-100"><strong class="text-primary small d-block">Zonas</strong><span class="x-small text-muted">Destinos de suministro.</span></div></div>
+                    <div class="col-md-4"><div class="p-2 border rounded bg-white shadow-sm h-100"><strong class="text-primary small d-block">Demanda</strong><span class="x-small text-muted">Lo necesario para operar.</span></div></div>
+                </div>
+            </div>
+
+            <div class="row g-3 align-items-center bg-light p-2 rounded border mb-4">
+                <div class="col-auto"><label class="small fw-bold">Unidad:</label></div>
+                <div class="col-auto"><select id="resource-type" class="form-select form-select-sm" onchange="EscenarioA.solve()"><option value="Litros">Gasolina (Litros)</option><option value="Kg">Alimentos (Kg)</option><option value="m³">Agua (m³)</option></select></div>
+                <div class="col-auto"><label class="small fw-bold ms-3">Tamaño (n):</label></div>
+                <div class="col-auto"><input type="number" id="matrix-size" class="form-control form-control-sm" value="3" min="2" max="10" style="width:60px" onchange="EscenarioA.updateMatrixSize(this.value)"></div>
+            </div>
+
+            <div id="matrix-editor" class="mb-4 overflow-auto p-2 bg-light border rounded"></div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Método Numérico</label>
+                    <select id="method-select" class="form-select form-select-sm" onchange="EscenarioA.toggleParams(this.value)">
+                        <option value="lu">Descomposición LU</option>
+                        <option value="jacobi">Jacobi</option>
+                        <option value="gauss-seidel">Gauss-Seidel</option>
+                        <option value="sor">SOR (Relajación)</option>
+                        <option value="conjugate-gradient">Gradiente Conjugado</option>
+                    </select>
+                </div>
+                <div class="col-md-6" id="iterative-params" style="display:none;">
+                    <div class="row g-2">
+                        <div class="col-6"><label class="x-small">Tol.</label><input type="number" id="param-tol" class="form-control form-control-sm" value="0.0001"></div>
+                        <div class="col-6"><label class="x-small">Max. Iter</label><input type="number" id="param-iter" class="form-control form-control-sm" value="100"></div>
+                        <div class="col-12" id="sor-param" style="display:none;"><label class="x-small">Relajación (ω)</label><input type="number" id="param-omega" class="form-control form-control-sm" value="1.2" step="0.1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mb-4">
+                <button class="btn btn-primary btn-sm px-3" onclick="EscenarioA.solve()"><i class="bi bi-play-fill me-1"></i>Calcular</button>
+                <button class="btn btn-outline-info btn-sm px-3" onclick="showAlgorithmDetail(document.getElementById('method-select').value)"><i class="bi bi-book me-1"></i>Fundamento</button>
+                <button class="btn btn-outline-danger btn-sm px-3" onclick="EscenarioA.explainBlockage()"><i class="bi bi-info-circle"></i></button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="EscenarioA.init()"><i class="bi bi-arrow-counterclockwise"></i></button>
+            </div>
+
+            <div id="results-a" style="display:none;">
+                <div class="card result-card shadow-sm p-3">
+                    <h6 class="text-dark-blue border-bottom pb-2">Resultados Optimizados</h6>
+                    <div id="solution-vector" class="row g-2 mb-4"></div>
+                    <div class="row mb-4"><div class="col-md-8 mx-auto"><canvas id="chart-a" height="200"></canvas></div></div>
+                    <div class="alert alert-success border-0 small"><div id="interpretation-text"></div></div>
+                </div>
+            </div>
+        `;
+        this.renderMatrix();
+    },
+
+    myChart: null,
+    updateMatrixSize(s) { this.matrixSize = parseInt(s); this.renderMatrix(); },
+    toggleParams(m) {
+        const isIter = ['jacobi', 'gauss-seidel', 'sor', 'conjugate-gradient'].includes(m);
+        document.getElementById('iterative-params').style.display = isIter ? 'block' : 'none';
+        document.getElementById('sor-param').style.display = (m === 'sor') ? 'block' : 'none';
+    },
+    explainBlockage() { new bootstrap.Modal(document.getElementById('blockageModal')).show(); },
+
+    renderMatrix() {
+        let html = '<table class="table table-sm table-borderless"><tr><th></th>';
+        for(let j=0; j<this.matrixSize; j++) html += `<th class="text-center x-small">Zona ${j+1}</th>`;
+        html += '<th class="text-center x-small border-start">Demanda (b)</th></tr>';
+        for(let i=0; i<this.matrixSize; i++) {
+            html += `<tr><td class="fw-bold x-small pe-2">Dist. ${i+1}</td>`;
+            for(let j=0; j<this.matrixSize; j++) html += `<td><input type="number" class="form-control form-control-sm mat-a text-center" data-row="${i}" data-col="${j}" value="${i===j?6:1}"></td>`;
+            html += `<td class="border-start"><input type="number" class="form-control form-control-sm mat-b text-center" data-row="${i}" value="${(i+1)*10}"></td></tr>`;
+        }
+        document.getElementById('matrix-editor').innerHTML = html + '</table>';
+    },
+
+    getMatrixData() {
+        const A = [], b = [];
+        for (let i = 0; i < this.matrixSize; i++) {
+            A[i] = [];
+            for (let j = 0; j < this.matrixSize; j++) A[i][j] = parseFloat(document.querySelector(`.mat-a[data-row="${i}"][data-col="${j}"]`).value);
+            b[i] = parseFloat(document.querySelector(`.mat-b[data-row="${i}"]`).value);
+        }
+        return { A, b };
+    },
+
+    solve() {
+        const { A, b } = this.getMatrixData(), method = document.getElementById('method-select').value;
+        const tol = parseFloat(document.getElementById('param-tol').value), maxI = parseInt(document.getElementById('param-iter').value), w = parseFloat(document.getElementById('param-omega').value);
+        let res = null;
+        if (method === 'lu') res = this.methods.lu(A, b);
+        else if (method === 'jacobi') res = this.methods.jacobi(A, b, tol, maxI);
+        else if (method === 'gauss-seidel') res = this.methods.gaussSeidel(A, b, tol, maxI);
+        else if (method === 'sor') res = this.methods.sor(A, b, w, tol, maxI);
+        else res = this.methods.conjugateGradient(A, b, tol, maxI);
+        this.displayResults(res, A, b);
+    },
+
+    displayResults(res, A, b) {
+        document.getElementById('results-a').style.display = 'block';
+        const unit = document.getElementById('resource-type').value;
+        let xHtml = "";
+        res.x.forEach((val, i) => { xHtml += `<div class="col-sm-4"><div class="p-2 border rounded bg-light text-center"><div class="x-small fw-bold">ZONA ${i+1}</div><div class="h6 m-0 text-primary">${val.toFixed(2)} ${unit}</div></div></div>`; });
+        document.getElementById('solution-vector').innerHTML = xHtml;
+
+        const supply = b.map((_, i) => res.x.reduce((s, v, j) => s + A[i][j] * v, 0));
+        if (this.myChart) this.myChart.destroy();
+        this.myChart = new Chart(document.getElementById('chart-a'), {
+            type: 'bar',
+            data: { labels: b.map((_, i) => `Z${i+1}`), datasets: [{ label: 'Demanda', data: b, backgroundColor: 'rgba(255,99,132,0.5)' }, { label: 'Entrega', data: supply, backgroundColor: 'rgba(54,162,235,0.5)' }] },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        let blocked = []; A.forEach((r, i) => r.forEach((v, j) => { if(v===0) blocked.push(`D${i+1}→Z${j+1}`); }));
+        let isDom = A.every((r, i) => Math.abs(r[i]) > r.reduce((s, v, j) => i !== j ? s + Math.abs(v) : s, 0));
+
+        document.getElementById('interpretation-text').innerHTML = `
+            <h6 class="fw-bold mb-3 border-bottom pb-1 text-dark-blue">Análisis de Distribución</h6>
+            <div class="row g-2 mb-4">${res.x.map((v, i) => `<div class="col-12"><div class="p-1 border-start border-3 border-info ps-2"><strong>Distribuidor ${i+1} (${v.toFixed(2)}):</strong> Cantidad exacta a despachar para cubrir la demanda.</div></div>`).join('')}</div>
+
+            <h6 class="fw-bold small text-uppercase mb-3 text-dark-blue border-bottom pb-1">Respuestas al Desafío Técnico</h6>
+            <div class="mb-3">
+                <p class="mb-0 fw-bold small">• ¿Cuánto debe enviarse a cada zona?</p>
+                <p class="ms-3 small text-muted">Se debe enviar exactamente el vector solución calculado: [${res.x.map(v=>v.toFixed(2)).join(", ")}] ${unit}. Esto garantiza el suministro sin excedentes.</p>
+            </div>
+            <div class="mb-3">
+                <p class="mb-0 fw-bold small">• ¿Qué pasa si una ruta se bloquea?</p>
+                <p class="ms-3 small text-muted">${blocked.length > 0 ? `<span class="text-danger fw-bold">Bloqueo activo en ${blocked.join(", ")}.</span> El sistema ha recalculado las rutas alternativas para compensar la falta de suministro.` : "Si una ruta se bloquea (valor 0), las demás plantas deben aumentar su despacho proporcionalmente para cubrir la demanda insatisfecha."}</p>
+            </div>
+            <div class="mb-3">
+                <p class="mb-0 fw-bold small">• ¿Qué zona queda más afectada?</p>
+                <p class="ms-3 small text-muted">La <strong>Zona ${res.x.indexOf(Math.max(...res.x)) + 1}</strong> es la más crítica, ya que depende del mayor volumen de carga (${Math.max(...res.x).toFixed(2)} ${unit}).</p>
+            </div>
+            <div class="mb-3">
+                <p class="mb-0 fw-bold small">• ¿El sistema es estable o sensible a pequeños cambios?</p>
+                <p class="ms-3 small text-muted">El sistema es <strong>${isDom ? "ESTABLE" : "SENSIBLE"}</strong>. ${isDom ? "La matriz es diagonal dominante, lo que asegura que pequeños errores no desestabilicen el plan." : "La red es frágil; cambios mínimos en los costos/rutas alterarán drásticamente la distribución."}</p>
+            </div>
+            <div class="mb-0">
+                <p class="mb-0 fw-bold small">• ¿La solución cambia mucho si la demanda aumenta?</p>
+                <p class="ms-3 small text-muted">Debido a la linealidad del modelo, el cambio es <strong>directamente proporcional</strong>. Un aumento del 10% en la demanda b requiere exactamente un 10% más de suministro x.</p>
+            </div>
+        `;
+    },
+
+    methods: {
+        lu(A, b) {
+            const n = A.length, L = Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?1:0)), U = A.map(r=>[...r]);
+            for(let i=0;i<n;i++) for(let k=i+1;k<n;k++) { let f = U[k][i]/U[i][i]; L[k][i]=f; for(let j=i;j<n;j++) U[k][j]-=f*U[i][j]; }
+            const y = new Array(n).fill(0); for(let i=0;i<n;i++) { let s=0; for(let j=0;j<i;j++) s+=L[i][j]*y[j]; y[i]=b[i]-s; }
+            const x = new Array(n).fill(0); for(let i=n-1;i>=0;i--) { let s=0; for(let j=i+1;j<n;j++) s+=U[i][j]*x[j]; x[i]=(y[i]-s)/U[i][i]; }
+            return {x};
+        },
+        jacobi(A, b, tol, maxI) {
+            const n = A.length; let x = new Array(n).fill(0), iter = 0;
+            while (iter < maxI) {
+                let xN = new Array(n).fill(0);
+                for (let i=0; i<n; i++) { let s=0; for(let j=0; j<n; j++) if(i!==j) s+=A[i][j]*x[j]; xN[i]=(b[i]-s)/A[i][i]; }
+                let err = Math.max(...xN.map((v,i)=>Math.abs(v-x[i]))); x = [...xN]; iter++; if (err < tol) break;
+            }
+            return {x, iterations: iter};
+        },
+        gaussSeidel(A, b, tol, maxI) {
+            const n = A.length; let x = new Array(n).fill(0), iter = 0;
+            while (iter < maxI) {
+                let err = 0;
+                for (let i=0; i<n; i++) { let s=0; for(let j=0; j<n; j++) if(i!==j) s+=A[i][j]*x[j]; const old = x[i]; x[i]=(b[i]-s)/A[i][i]; err = Math.max(err, Math.abs(x[i]-old)); }
+                iter++; if (err < tol) break;
+            }
+            return {x, iterations: iter};
+        },
+        sor(A, b, w, tol, maxI) {
+            const n = A.length; let x = new Array(n).fill(0), iter = 0;
+            while (iter < maxI) {
+                let err = 0;
+                for (let i=0; i<n; i++) { let s=0; for(let j=0; j<n; j++) if(i!==j) s+=A[i][j]*x[j]; const old = x[i]; const gs = (b[i]-s)/A[i][i]; x[i] = (1-w)*old + w*gs; err = Math.max(err, Math.abs(x[i]-old)); }
+                iter++; if (err < tol) break;
+            }
+            return {x, iterations: iter};
+        },
+        conjugateGradient(A, b, tol, maxI) {
+            const n = A.length; let x = new Array(n).fill(0); const dot = (v1, v2) => v1.reduce((a, v, i) => a + v * v2[i], 0);
+            let r = b.map((bi, i) => bi - dot(A[i], x)), p = [...r], rsold = dot(r, r), iter = 0;
+            while (iter < maxI) {
+                const Ap = A.map(row => dot(row, p)); const alpha = rsold / dot(p, Ap);
+                x = x.map((xi, i) => xi + alpha * p[i]); r = r.map((ri, i) => ri - alpha * Ap[i]);
+                const rsnew = dot(r, r); if (Math.sqrt(rsnew) < tol) break;
+                p = r.map((ri, i) => ri + (rsnew / rsold) * p[i]); rsold = rsnew; iter++;
+            }
+            return { x, iterations: iter };
+        }
+    }
+};

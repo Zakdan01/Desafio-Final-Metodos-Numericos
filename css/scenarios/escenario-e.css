@@ -1,0 +1,30 @@
+.root-finding-params {
+    background-color: #f1f8ff;
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid #cce5ff;
+}
+
+.iteration-table {
+    font-size: 0.85rem;
+}
+
+.iteration-table thead {
+    background-color: #0d1233;
+    color: white;
+}
+
+.root-result-card {
+    border-top: 4px solid #0d1233;
+}
+
+.function-display {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #1a237e;
+    background: #e8eaf6;
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+}
