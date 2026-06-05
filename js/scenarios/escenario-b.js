@@ -5,49 +5,57 @@ const EscenarioB = {
     init() {
         const container = document.getElementById('content-b');
         container.innerHTML = `
-            <div class="problem-context mb-4 p-3 border-start border-4 border-primary bg-light rounded">
-                <h6 class="fw-bold text-dark-blue"><i class="bi bi-droplet-fill me-2"></i>Problema Real: Vaciado Crítico de Reservas</h6>
-                <p class="small mb-0 text-dark">Las reservas estratégicas (como combustible o agua) disminuyen de forma dinámica dependiendo de la tasa de consumo y la falta de reposición. Utilizando ecuaciones diferenciales, este escenario simula la velocidad de agotamiento de un tanque de reserva bajo presión de crisis, permitiendo predecir cuántas unidades quedarán en el tiempo para tomar medidas de racionamiento antes del colapso.</p>
+            <div class="problem-context mb-4 p-4 border-start border-5 border-info bg-white shadow-sm rounded">
+                <h5 class="fw-bold text-dark-blue mb-3"><i class="bi bi-droplet-fill me-2"></i>Escenario Real: Vaciado Crítico de Reservas</h5>
+                <p class="mb-0 text-secondary leading-relaxed">
+                    Gestionar recursos como combustible o agua durante una crisis es una carrera contra el tiempo. Este simulador utiliza <strong>Ecuaciones Diferenciales (EDO)</strong> para predecir cómo se agotan las reservas estratégicas basándose en la presión social y la falta de reposición.
+                    <br><br>
+                    El objetivo es identificar el <strong>"Día del Colapso"</strong>: el momento exacto en que las reservas caen por debajo del umbral de seguridad, permitiendo a las autoridades tomar medidas de racionamiento antes de que sea demasiado tarde.
+                </p>
             </div>
 
             <div class="instructions mb-4">
-                <h5><i class="bi bi-info-circle me-2"></i>Guía de Parámetros de Reserva</h5>
-                
-                <div class="row g-3 mb-3 text-center">
+                <h5 class="fw-bold mb-3"><i class="bi bi-stopwatch me-2"></i>Guía de Acción: Simulación de Supervivencia</h5>
+                <div class="row g-3 mb-4">
                     <div class="col-md-4">
-                        <div class="p-2 border rounded bg-white shadow-sm h-100">
-                            <strong class="text-primary small d-block">Reserva Inicial (R₀)</strong>
-                            <span class="x-small text-muted">Stock actual disponible.</span>
+                        <div class="p-3 border-0 rounded bg-info bg-opacity-10 h-100 position-relative">
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-info">1</span>
+                            <strong class="text-info d-block mb-1">Define el Inventario</strong>
+                            <p class="x-small text-muted mb-0">Ingresa la reserva inicial y el flujo de llegada. Un abastecimiento bajo (S) acelerará drásticamente el vaciado.</p>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="p-2 border rounded bg-white shadow-sm h-100">
-                            <strong class="text-primary small d-block">Abastecimiento (S)</strong>
-                            <span class="x-small text-muted">Ingreso constante por día.</span>
+                        <div class="p-3 border-0 rounded bg-info bg-opacity-10 h-100 position-relative">
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-info">2</span>
+                            <strong class="text-info d-block mb-1">Ajusta el Factor de Pánico</strong>
+                            <p class="x-small text-muted mb-0">Simula el comportamiento social. El "Pánico Crítico" multiplica el consumo habitual, reduciendo el tiempo de reacción.</p>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="p-2 border rounded bg-white shadow-sm h-100">
-                            <strong class="text-primary small d-block">Tasa de Consumo (k)</strong>
-                            <span class="x-small text-muted">Velocidad de gasto (0.1: lento, 1.0: agresivo).</span>
+                        <div class="p-3 border-0 rounded bg-info bg-opacity-10 h-100 position-relative">
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-info">3</span>
+                            <strong class="text-info d-block mb-1">Ejecuta y Compara</strong>
+                            <p class="x-small text-muted mb-0">Inicia la simulación para comparar 3 métodos de predicción. El <strong>Runge-Kutta (RK4)</strong> es el modelo más fiel a la realidad.</p>
                         </div>
                     </div>
-                    <div class="col-md-4">
-                        <div class="p-2 border rounded bg-white shadow-sm h-100">
-                            <strong class="text-primary small d-block">Pánico Social</strong>
-                            <span class="x-small text-muted">Factor que multiplica el consumo (x1 a x3).</span>
+                </div>
+
+                <div class="bg-light p-3 rounded border">
+                    <h6 class="fw-bold small text-dark-blue mb-3"><i class="bi bi-book me-2"></i>Diccionario de Parámetros</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled x-small mb-0">
+                                <li class="mb-2"><strong><i class="bi bi-box-seam text-info me-1"></i> Reserva Inicial (R₀):</strong> Cantidad total disponible al inicio de la crisis.</li>
+                                <li class="mb-2"><strong><i class="bi bi-truck text-info me-1"></i> Abastecimiento Diario (S):</strong> Unidades que ingresan al sistema cada día (reposición).</li>
+                                <li><strong><i class="bi bi-graph-down text-info me-1"></i> Tasa de Consumo (k):</strong> Velocidad de gasto base. Un valor mayor indica un consumo más rápido.</li>
+                            </ul>
                         </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="p-2 border rounded bg-white shadow-sm h-100">
-                            <strong class="text-primary small d-block">Paso del Tiempo (h)</strong>
-                            <span class="x-small text-muted">Precisión del cálculo (menor h = más exacto).</span>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="p-2 border rounded bg-white shadow-sm h-100">
-                            <strong class="text-primary small d-block">Días a Simular</strong>
-                            <span class="x-small text-muted">Horizonte total de la proyección.</span>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled x-small mb-0">
+                                <li class="mb-2"><strong><i class="bi bi-people text-info me-1"></i> Pánico Social:</strong> Multiplicador de demanda por comportamiento irracional (compras nerviosas).</li>
+                                <li class="mb-2"><strong><i class="bi bi-clock-history text-info me-1"></i> Paso (h):</strong> El intervalo de tiempo del cálculo. Menor h = mayor precisión matemática.</li>
+                                <li><strong><i class="bi bi-calendar-event text-info me-1"></i> Días a Simular:</strong> El periodo total de tiempo que quieres proyectar al futuro.</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -176,16 +184,19 @@ const EscenarioB = {
         const body = document.getElementById('algorithm-modal-body');
         body.innerHTML = `
             <div class="mb-4">
-                <h5 class="text-primary fw-bold">Método de Euler</h5>
-                <p class="small">Procedimiento numérico simple para resolver EDO. Estima el siguiente valor siguiendo la línea tangente: R(t+h) = R(t) + h*f(t, R).</p>
+                <h5 class="text-primary fw-bold">Método de Euler (1er Orden)</h5>
+                <p class="small leading-relaxed">Es el método más básico. Imagina que caminas a ciegas y solo conoces la dirección en tu posición actual; avanzas un paso en esa dirección y vuelves a preguntar. 
+                <br><br><strong>En la reserva:</strong> Calcula cuánto se gasta hoy y asume que esa velocidad se mantiene igual durante todo el "paso" (h). Es rápido pero suele acumular errores si el consumo cambia bruscamente.</p>
             </div>
             <div class="mb-4">
-                <h5 class="text-primary fw-bold">Método de Heun</h5>
-                <p class="small">Conocido como Euler mejorado. Utiliza el promedio de la pendiente inicial y una estimada al final del intervalo para corregir la trayectoria.</p>
+                <h5 class="text-primary fw-bold">Método de Heun (2do Orden)</h5>
+                <p class="small leading-relaxed">También llamado "Predictor-Corrector". Primero hace una predicción con Euler, pero antes de dar el paso final, calcula la dirección en el destino y saca un promedio con la dirección inicial.
+                <br><br><strong>En la reserva:</strong> Al promediar dos tendencias, la curva resultante es mucho más suave y realista que la de Euler.</p>
             </div>
             <div class="mb-0">
-                <h5 class="text-primary fw-bold">Runge-Kutta 4to Orden</h5>
-                <p class="small">El estándar de alta precisión. Promedia 4 muestras de la pendiente (k1 a k4) para minimizar el error acumulado en la simulación.</p>
+                <h5 class="text-primary fw-bold">Runge-Kutta 4to Orden (RK4)</h5>
+                <p class="small leading-relaxed">Es el "Estándar de Oro" de las simulaciones científicas. En lugar de una o dos muestras, toma <strong>cuatro muestras estratégicas</strong> de la pendiente en diferentes puntos del intervalo y las pondera.
+                <br><br><strong>En la reserva:</strong> Es extremadamente preciso. Incluso con pasos de tiempo grandes, captura con fidelidad los cambios sutiles en la tasa de vaciado, siendo la base ideal para decisiones de gobierno o logística crítica.</p>
             </div>
         `;
         new bootstrap.Modal(document.getElementById('algorithmModal')).show();

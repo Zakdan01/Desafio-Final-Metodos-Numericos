@@ -94,6 +94,16 @@ body {
     color: var(--primary-blue) !important;
 }
 
+/* Custom Purple Theme for Scenario C */
+.border-purple { border-color: #6f42c1 !important; }
+.bg-purple-light { background-color: rgba(111, 66, 193, 0.1) !important; }
+.text-purple { color: #6f42c1 !important; }
+.badge-purple { background-color: #6f42c1 !important; color: white !important; }
+.btn-purple { background-color: #6f42c1 !important; border-color: #6f42c1 !important; color: white !important; }
+.btn-purple:hover { background-color: #59359a !important; border-color: #59359a !important; }
+.btn-outline-purple { color: #6f42c1 !important; border-color: #6f42c1 !important; }
+.btn-outline-purple:hover { background-color: #6f42c1 !important; color: white !important; }
+
 /* Responsividad */
 @media (max-width: 992px) {
     #sidebar-wrapper {

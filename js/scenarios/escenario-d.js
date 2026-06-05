@@ -12,24 +12,57 @@ const EscenarioD = {
     init() {
         const container = document.getElementById('content-d');
         container.innerHTML = `
-            <div class="problem-context mb-4 p-3 border-start border-4 border-primary bg-light rounded">
-                <h6 class="fw-bold text-dark-blue"><i class="bi bi-wallet2 me-2"></i>Problema Real: Gasto Familiar Acumulado</h6>
-                <p class="small mb-0 text-dark">La inflación afecta el gasto total que una familia debe desembolsar. Este escenario calcula el área bajo la curva de la tasa de gasto para determinar el consumo real y la pérdida del poder adquisitivo.</p>
+            <div class="problem-context mb-4 p-4 border-start border-5 border-success bg-white shadow-sm rounded">
+                <h5 class="fw-bold text-dark-blue mb-3"><i class="bi bi-wallet2 me-2"></i>Escenario Real: Gasto Familiar y Poder Adquisitivo</h5>
+                <p class="mb-0 text-secondary leading-relaxed">
+                    Durante periodos inflacionarios, no basta con saber el precio de hoy; lo que realmente importa es el <strong>Costo Acumulado</strong> a lo largo del tiempo. Este simulador utiliza <strong>Integración Numérica</strong> para calcular el gasto total real de una familia.
+                    <br><br>
+                    Al medir el "área bajo la curva" de la tasa de gasto, podemos determinar con precisión cuánto dinero extra ha tenido que desembolsar un hogar y cuantificar su <strong>pérdida de poder adquisitivo</strong> frente a la crisis.
+                </p>
             </div>
 
             <div class="instructions mb-4">
-                <h5><i class="bi bi-info-circle me-2"></i>Cálculo de Costo Acumulado</h5>
-                <div class="alert alert-info py-2 shadow-sm mb-4">
-                    <h6 class="alert-heading small fw-bold mb-1">Guía de Llenado:</h6>
-                    <ul class="x-small mb-0">
-                        <li><strong>Día (t):</strong> Ingrese los días (0, 2, 4...). Intervalos constantes (mismo <strong>h</strong>).</li>
-                        <li><strong>n (Intervalos):</strong> Si tiene 6 días, tiene <strong>n=5</strong> intervalos.</li>
-                    </ul>
+                <h5 class="fw-bold mb-3"><i class="bi bi-calculator-fill me-2"></i>Guía de Integración: Midiendo el Impacto</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="p-3 border-0 rounded bg-success bg-opacity-10 h-100 position-relative">
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-success">1</span>
+                            <strong class="text-success d-block mb-1">Registra los Gastos</strong>
+                            <p class="x-small text-muted mb-0">Ingresa los días y el costo diario registrado. Asegúrate de que los días tengan la misma separación (intervalos constantes).</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border-0 rounded bg-success bg-opacity-10 h-100 position-relative">
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-success">2</span>
+                            <strong class="text-success d-block mb-1">Calcula el Acumulado</strong>
+                            <p class="x-small text-muted mb-0">El sistema aplicará las reglas de Newton-Cotes para hallar el área total. El método dependerá del número de intervalos (n).</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border-0 rounded bg-success bg-opacity-10 h-100 position-relative">
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-success">3</span>
+                            <strong class="text-success d-block mb-1">Analiza el Impacto</strong>
+                            <p class="x-small text-muted mb-0">Descubre la diferencia entre el gasto proyectado sin inflación y el gasto real acumulado durante el periodo.</p>
+                        </div>
+                    </div>
                 </div>
-                <div class="row g-3 mb-3 text-center">
-                    <div class="col-md-4"><div class="p-2 border rounded bg-white shadow-sm h-100"><strong class="text-success small d-block">Trapecio</strong><span class="x-small text-muted">Cualquier n.</span></div></div>
-                    <div class="col-md-4"><div class="p-2 border rounded bg-white shadow-sm h-100"><strong class="text-primary small d-block">Simpson 1/3</strong><span class="x-small text-muted">n PAR.</span></div></div>
-                    <div class="col-md-4"><div class="p-2 border rounded bg-white shadow-sm h-100"><strong class="text-warning small d-block">Simpson 3/8</strong><span class="x-small text-muted">n MULT. DE 3.</span></div></div>
+
+                <div class="bg-light p-3 rounded border">
+                    <h6 class="fw-bold small text-dark-blue mb-3"><i class="bi bi-book me-2"></i>Diccionario de Parámetros</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled x-small mb-0">
+                                <li class="mb-2"><strong><i class="bi bi-calendar-check text-success me-1"></i> Día (x):</strong> Momento en el tiempo donde se toma la muestra de gasto.</li>
+                                <li><strong><i class="bi bi-cash-stack text-success me-1"></i> Tasa de Gasto (y):</strong> El monto desembolsado por día en ese momento específico.</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled x-small mb-0">
+                                <li class="mb-2"><strong><i class="bi bi-arrows-expand text-success me-1"></i> Intervalos (n):</strong> Número de segmentos entre los puntos (Días totales - 1).</li>
+                                <li><strong><i class="bi bi-rulers text-success me-1"></i> Paso (h):</strong> El tamaño constante del intervalo entre días.</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -57,7 +90,7 @@ const EscenarioD = {
                     <div class="col-md-4"><div class="card p-2 text-center"><div class="x-small fw-bold">SIMPSON 1/3</div><div class="h6 m-0 text-primary" id="res-simpson13">0.00</div><div id="badge-simpson13"></div></div></div>
                     <div class="col-md-4"><div class="card p-2 text-center"><div class="x-small fw-bold">SIMPSON 3/8</div><div class="h6 m-0 text-warning" id="res-simpson38">0.00</div><div id="badge-simpson38"></div></div></div>
                 </div>
-                <div class="mt-4 p-3 bg-white rounded shadow-sm border-start border-4 border-info"><h6 class="small fw-bold">Interpretación</h6><div id="interpretation-d"></div></div>
+                <div class="mt-4 p-4 bg-white rounded shadow-sm border-start border-4 border-info"><div id="interpretation-d"></div></div>
             </div>
         `;
         this.renderTable();
@@ -86,9 +119,21 @@ const EscenarioD = {
     showAllAlgorithms() {
         const body = document.getElementById('algorithm-modal-body');
         body.innerHTML = `
-            <div class="mb-3"><h6 class="text-primary fw-bold">Regla del Trapecio</h6><p class="small">Suma áreas de trapecios (rectas entre puntos). Método lineal simple.</p></div>
-            <div class="mb-3"><h6 class="text-primary fw-bold">Simpson 1/3</h6><p class="small">Aproxima con parábolas. Requiere n par. Mayor precisión.</p></div>
-            <div><h6 class="text-primary fw-bold">Simpson 3/8</h6><p class="small">Aproxima con curvas cúbicas. Requiere n múltiplo de 3.</p></div>
+            <div class="mb-4">
+                <h5 class="text-primary fw-bold">Regla del Trapecio</h5>
+                <p class="small leading-relaxed">Es el método más directo. Une cada par de puntos con una línea recta, formando pequeños trapecios cuya área es fácil de calcular.
+                <br><br><strong>Uso en costos:</strong> Es muy robusto y funciona con cualquier número de días, pero puede subestimar o sobreestimar el gasto si los precios cambian de forma muy curva.</p>
+            </div>
+            <div class="mb-4">
+                <h5 class="text-primary fw-bold">Regla de Simpson 1/3</h5>
+                <p class="small leading-relaxed">En lugar de líneas rectas, este método "ajusta" una parábola entre cada tres puntos. Esto permite capturar mejor las subidas y bajadas suaves de los precios.
+                <br><br><strong>Requisito:</strong> Necesitas tener un número <strong>par</strong> de intervalos (n) para poder aplicarlo.</p>
+            </div>
+            <div class="mb-0">
+                <h5 class="text-primary fw-bold">Regla de Simpson 3/8</h5>
+                <p class="small leading-relaxed">Es aún más avanzado, utilizando polinomios de tercer grado (curvas cúbicas) para seguir la trayectoria de los datos. Ofrece una precisión superior en modelos con mucha volatilidad.
+                <br><br><strong>Requisito:</strong> El número de intervalos (n) debe ser <strong>múltiplo de 3</strong>.</p>
+            </div>
         `;
         new bootstrap.Modal(document.getElementById('algorithmModal')).show();
     },

@@ -4,17 +4,59 @@ const EscenarioA = {
     init() {
         const container = document.getElementById('content-a');
         container.innerHTML = `
-            <div class="problem-context mb-4 p-3 border-start border-4 border-primary bg-light rounded">
-                <h6 class="fw-bold text-dark-blue"><i class="bi bi-geo-alt-fill me-2"></i>Problema Real: Optimización del Suministro</h6>
-                <p class="small mb-0 text-dark">Durante una crisis logística, los centros de distribución deben repartir suministros limitados a múltiples zonas de demanda. Este escenario modela el flujo de bienes desde 3 almacenes hacia 3 zonas críticas, donde las restricciones de transporte y los costos operativos generan un sistema de ecuaciones lineales que debe resolverse para encontrar el equilibrio exacto de abastecimiento.</p>
+            <div class="problem-context mb-4 p-4 border-start border-5 border-primary bg-white shadow-sm rounded">
+                <h5 class="fw-bold text-dark-blue mb-3"><i class="bi bi-geo-alt-fill me-2"></i>Escenario Real: Crisis de Abastecimiento Crítico</h5>
+                <p class="mb-0 text-secondary leading-relaxed">
+                    En situaciones de emergencia logística, la precisión es la diferencia entre el alivio y el caos. Este simulador modela una <strong>Red de Suministro Vital</strong> donde varios centros de distribución deben cubrir las demandas específicas de múltiples zonas afectadas. 
+                    <br><br>
+                    Cada número en la tabla representa la <strong>capacidad de transporte</strong> o el costo de envío entre un origen y un destino. El sistema de ecuaciones busca el equilibrio perfecto: enviar la cantidad exacta para satisfacer la demanda sin agotar los recursos del centro.
+                </p>
             </div>
 
             <div class="instructions mb-4">
-                <h5><i class="bi bi-info-circle me-2"></i>Guía de Simulación de Abastecimiento</h5>
-                <div class="row g-3 mb-3">
-                    <div class="col-md-4"><div class="p-2 border rounded bg-white shadow-sm h-100"><strong class="text-primary small d-block">Distribuidores</strong><span class="x-small text-muted">Centros de envío.</span></div></div>
-                    <div class="col-md-4"><div class="p-2 border rounded bg-white shadow-sm h-100"><strong class="text-primary small d-block">Zonas</strong><span class="x-small text-muted">Destinos de suministro.</span></div></div>
-                    <div class="col-md-4"><div class="p-2 border rounded bg-white shadow-sm h-100"><strong class="text-primary small d-block">Demanda</strong><span class="x-small text-muted">Lo necesario para operar.</span></div></div>
+                <h5 class="fw-bold mb-3"><i class="bi bi-rocket-takeoff me-2"></i>¿Cómo empezar? - Guía Rápida</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="p-3 border-0 rounded bg-primary bg-opacity-10 h-100 position-relative">
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-primary">1</span>
+                            <strong class="text-primary d-block mb-1">Configura la Red</strong>
+                            <p class="x-small text-muted mb-0">Define cuántos centros y zonas hay. Edita los valores de la matriz para simular bloqueos (poniendo 0) o rutas eficientes.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border-0 rounded bg-primary bg-opacity-10 h-100 position-relative">
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-primary">2</span>
+                            <strong class="text-primary d-block mb-1">Elige tu Estrategia</strong>
+                            <p class="x-small text-muted mb-0">Selecciona un método numérico. Los <strong>Directos (LU)</strong> son exactos; los <strong>Iterativos (Jacobi/SOR)</strong> son mejores para redes gigantes.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border-0 rounded bg-primary bg-opacity-10 h-100 position-relative">
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-primary">3</span>
+                            <strong class="text-primary d-block mb-1">Analiza el Impacto</strong>
+                            <p class="x-small text-muted mb-0">Haz clic en <strong>Calcular</strong> para ver el plan de despacho optimizado y el análisis de estabilidad de la red.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-light p-3 rounded border mt-4">
+                    <h6 class="fw-bold small text-dark-blue mb-3"><i class="bi bi-book me-2"></i>Diccionario de Parámetros</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled x-small mb-0">
+                                <li class="mb-2"><strong><i class="bi bi-tag text-primary me-1"></i> Unidad de Recurso:</strong> Define qué tipo de bien se está distribuyendo (Gasolina, Alimentos, Agua).</li>
+                                <li class="mb-2"><strong><i class="bi bi-grid-3x3 text-primary me-1"></i> Tamaño (n):</strong> Número de centros de distribución y zonas de destino (Ej: 3x3).</li>
+                                <li><strong><i class="bi bi-diagram-3 text-primary me-1"></i> Coeficientes (Matriz):</strong> Representan la capacidad de transporte o costo entre cada origen y destino.</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled x-small mb-0">
+                                <li class="mb-2"><strong><i class="bi bi-bullseye text-primary me-1"></i> Demanda (b):</strong> El requerimiento exacto de suministro que cada zona necesita cubrir.</li>
+                                <li class="mb-2"><strong><i class="bi bi-hash text-primary me-1"></i> Tolerancia (Tol.):</strong> El margen de error permitido en métodos iterativos (Ej: 0.0001).</li>
+                                <li><strong><i class="bi bi-arrow-repeat text-primary me-1"></i> Max. Iteraciones:</strong> Límite de intentos para que el algoritmo encuentre la solución.</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -50,7 +92,6 @@ const EscenarioA = {
             <div class="d-flex gap-2 mb-4">
                 <button class="btn btn-primary btn-sm px-3" onclick="EscenarioA.solve()"><i class="bi bi-play-fill me-1"></i>Calcular</button>
                 <button class="btn btn-outline-info btn-sm px-3" onclick="showAlgorithmDetail(document.getElementById('method-select').value)"><i class="bi bi-book me-1"></i>Fundamento</button>
-                <button class="btn btn-outline-danger btn-sm px-3" onclick="EscenarioA.explainBlockage()"><i class="bi bi-info-circle"></i></button>
                 <button class="btn btn-outline-secondary btn-sm" onclick="EscenarioA.init()"><i class="bi bi-arrow-counterclockwise"></i></button>
             </div>
 
@@ -59,7 +100,7 @@ const EscenarioA = {
                     <h6 class="text-dark-blue border-bottom pb-2">Resultados Optimizados</h6>
                     <div id="solution-vector" class="row g-2 mb-4"></div>
                     <div class="row mb-4"><div class="col-md-8 mx-auto"><canvas id="chart-a" height="200"></canvas></div></div>
-                    <div class="alert alert-success border-0 small"><div id="interpretation-text"></div></div>
+                    <div class="card border-0 bg-white shadow-sm p-3 small"><div id="interpretation-text"></div></div>
                 </div>
             </div>
         `;

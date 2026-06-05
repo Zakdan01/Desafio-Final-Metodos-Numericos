@@ -5,26 +5,50 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function showAlgorithmDetail(methodKey) {
     const details = {
-        // Escenario A
+        // Escenario A: Sistemas de Ecuaciones
         'lu': {
-            title: 'Descomposición LU',
-            desc: 'Factoriza la matriz de coeficientes A en el producto de dos matrices triangulares: L (inferior) y U (superior). Resuelve el sistema Ax=b mediante dos pasos: Ly=b y luego Ux=y.'
+            title: 'Descomposición LU (Método Directo)',
+            desc: `
+                <p>Es como "desarmar" una maquinaria compleja en dos piezas más simples. Factoriza la matriz A en:</p>
+                <ul>
+                    <li><strong>L (Lower):</strong> Una matriz triangular inferior que representa los pasos de eliminación.</li>
+                    <li><strong>U (Upper):</strong> Una matriz triangular superior que es el resultado final de la eliminación.</li>
+                </ul>
+                <p><strong>¿Por qué usarlo?</strong> Es extremadamente eficiente si necesitas resolver el mismo sistema con diferentes demandas, ya que la factorización se hace una sola vez.</p>
+            `
         },
         'jacobi': {
-            title: 'Método de Jacobi',
-            desc: 'Algoritmo iterativo que resuelve cada ecuación para una incógnita, asumiendo que los demás valores corresponden a la iteración anterior.'
+            title: 'Método de Jacobi (Iterativo)',
+            desc: `
+                <p>Es un proceso de "refinamiento progresivo". El algoritmo hace una suposición inicial y luego resuelve cada ecuación por separado para actualizar cada variable.</p>
+                <p><strong>En este escenario:</strong> Calcula cuánto enviar a la Zona 1 asumiendo que los valores de las demás zonas son correctos, y repite este proceso hasta que los números dejen de cambiar.</p>
+                <p class="small text-muted">Nota: Requiere que la matriz sea "Diagonal Dominante" para asegurar que la solución no se dispare al infinito.</p>
+            `
         },
         'gauss-seidel': {
             title: 'Método de Gauss-Seidel',
-            desc: 'Mejora de Jacobi que utiliza los valores ya calculados en la iteración actual para obtener los siguientes, acelerando la convergencia.'
+            desc: `
+                <p>Es una versión inteligente de Jacobi. A diferencia de este, Gauss-Seidel utiliza los valores nuevos <em>en el mismo instante</em> en que se calculan.</p>
+                <p><strong>Ventaja:</strong> Converge casi el doble de rápido que Jacobi. En logística, esto significa encontrar el plan de abastecimiento en menos pasos computacionales.</p>
+            `
         },
         'sor': {
-            title: 'Relajación (SOR)',
-            desc: 'Versión optimizada de Gauss-Seidel que utiliza un factor de relajación (ω) para acelerar la convergencia en sistemas lentos.'
+            title: 'Relajación Excesiva Sucesiva (SOR)',
+            desc: `
+                <p>Es Gauss-Seidel con un "acelerador". Utiliza un factor llamado <strong>ω (omega)</strong> para extrapolar la solución.</p>
+                <ul>
+                    <li>Si ω > 1: Acelera la convergencia (ideal para sistemas lentos).</li>
+                    <li>Si ω < 1: Suaviza las oscilaciones (ayuda si el sistema es inestable).</li>
+                </ul>
+                <p>Es el método preferido para sistemas de gran escala donde el tiempo de respuesta es crítico.</p>
+            `
         },
         'conjugate-gradient': {
             title: 'Gradiente Conjugado',
-            desc: 'Método iterativo para sistemas con matrices simétricas y definidas positivas. Busca el mínimo siguiendo direcciones ortogonales.'
+            desc: `
+                <p>En lugar de iterar por filas, este método ve el problema como una montaña y busca el punto más bajo (la solución) moviéndose en direcciones optimizadas (ortogonales).</p>
+                <p><strong>Poder computacional:</strong> Es uno de los métodos más potentes para matrices simétricas. Encuentra la solución exacta en máximo <em>n</em> pasos, lo que lo hace muy predecible y robusto.</p>
+            `
         },
         // Escenario B
         'euler': {
@@ -68,15 +92,24 @@ function showAlgorithmDetail(methodKey) {
         // Escenario E
         'biseccion': {
             title: 'Método de Bisección',
-            desc: 'Busca raíces dividiendo sistemáticamente el intervalo por la mitad. Garantiza convergencia si hay cambio de signo.'
+            desc: `
+                <p>Es el método más seguro y robusto. Funciona como el juego de "adivina el número": divides el intervalo a la mitad y descartas la parte donde sabes que no está la raíz.</p>
+                <p><strong>Ventaja:</strong> Siempre encuentra la solución si hay un cambio de signo. Es ideal para detectar agotamiento de stock donde la seguridad es prioridad sobre la rapidez.</p>
+            `
         },
         'newton-roots': {
             title: 'Newton-Raphson',
-            desc: 'Utiliza la derivada para proyectar tangentes hacia la raíz. Es extremadamente rápido si el valor inicial es cercano.'
+            desc: `
+                <p>Es un buscador de alta velocidad. En lugar de solo dividir el rango, usa la <strong>pendiente (derivada)</strong> de la curva para proyectar dónde cruzará el eje cero.</p>
+                <p><strong>En la crisis:</strong> Es extremadamente rápido si tienes una buena suposición inicial. Encuentra el umbral crítico en poquísimos pasos, lo que ahorra tiempo vital de cómputo.</p>
+            `
         },
         'secante': {
             title: 'Método de la Secante',
-            desc: 'Estima la raíz usando los dos últimos valores calculados para aproximar la pendiente, sin requerir la derivada exacta.'
+            desc: `
+                <p>Es una alternativa inteligente a Newton. A veces no conocemos la fórmula exacta para derivar; la Secante soluciona esto usando dos puntos anteriores para estimar la pendiente.</p>
+                <p><strong>Uso práctico:</strong> Ideal para modelos sociales complejos donde la tasa de cambio no es constante o es difícil de calcular matemáticamente.</p>
+            `
         }
     };
 

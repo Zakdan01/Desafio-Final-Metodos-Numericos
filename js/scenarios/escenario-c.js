@@ -12,17 +12,57 @@ const EscenarioC = {
     init() {
         const container = document.getElementById('content-c');
         container.innerHTML = `
-            <div class="problem-context mb-4 p-3 border-start border-4 border-primary bg-light rounded">
-                <h6 class="fw-bold text-dark-blue"><i class="bi bi-graph-up-arrow me-2"></i>Problema Real: Reconstrucción de Precios</h6>
-                <p class="small mb-0 text-dark">En mercados desestabilizados, el registro de precios suele ser incompleto y disperso. Este escenario utiliza métodos de interpolación para unir los puntos de datos conocidos y reconstruir la trayectoria completa del costo de un producto durante el mes.</p>
+            <div class="problem-context mb-4 p-4 border-start border-5 border-purple bg-white shadow-sm rounded">
+                <h5 class="fw-bold text-dark-blue mb-3"><i class="bi bi-graph-up-arrow me-2"></i>Escenario Real: Reconstrucción de Precios en Crisis</h5>
+                <p class="mb-0 text-secondary leading-relaxed">
+                    En mercados inestables, los registros de precios suelen ser fragmentados o incompletos. Este simulador utiliza <strong>Métodos de Interpolación</strong> para "conectar los puntos" y descubrir la tendencia oculta entre los datos conocidos.
+                    <br><br>
+                    Al reconstruir la curva de costos, es posible estimar valores para días donde no hubo registro oficial y analizar la volatilidad del mercado, permitiendo una planificación financiera familiar más robusta frente a la especulación.
+                </p>
             </div>
 
             <div class="instructions mb-4">
-                <h5><i class="bi bi-info-circle me-2"></i>Guía de Interpolación de Precios</h5>
-                <div class="row g-3 mb-3 text-center">
-                    <div class="col-md-4"><div class="p-2 border rounded bg-white shadow-sm h-100"><strong class="text-primary small d-block">Día (x)</strong><span class="x-small text-muted">Día del registro.</span></div></div>
-                    <div class="col-md-4"><div class="p-2 border rounded bg-white shadow-sm h-100"><strong class="text-primary small d-block">Precio (y)</strong><span class="x-small text-muted">Valor en Bs.</span></div></div>
-                    <div class="col-md-4"><div class="p-2 border rounded bg-white shadow-sm h-100"><strong class="text-primary small d-block">Día a Predecir</strong><span class="x-small text-muted">Fecha a estimar.</span></div></div>
+                <h5 class="fw-bold mb-3"><i class="bi bi-map me-2"></i>Guía de Análisis: Trazado de Tendencias</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="p-3 border-0 rounded bg-purple-light h-100 position-relative">
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill badge-purple">1</span>
+                            <strong class="text-purple d-block mb-1">Carga el Historial</strong>
+                            <p class="x-small text-muted mb-0">Añade los días y los precios registrados que tengas disponibles. Cuantos más puntos, más precisa será la curva.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border-0 rounded bg-purple-light h-100 position-relative">
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill badge-purple">2</span>
+                            <strong class="text-purple d-block mb-1">Define la Consulta</strong>
+                            <p class="x-small text-muted mb-0">Ingresa el día específico que te falta en el registro para que el sistema estime su valor de mercado.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border-0 rounded bg-purple-light h-100 position-relative">
+                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill badge-purple">3</span>
+                            <strong class="text-purple d-block mb-1">Interpreta la Curva</strong>
+                            <p class="x-small text-muted mb-0">Compara los modelos. Los <strong>Splines Cúbicos</strong> suelen dar el comportamiento más natural y menos "nervioso".</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-light p-3 rounded border">
+                    <h6 class="fw-bold small text-dark-blue mb-3"><i class="bi bi-book me-2"></i>Diccionario de Parámetros</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled x-small mb-0">
+                                <li class="mb-2"><strong><i class="bi bi-calendar3 text-purple me-1"></i> Día (x):</strong> La variable independiente que representa el momento del registro.</li>
+                                <li><strong><i class="bi bi-currency-dollar text-purple me-1"></i> Precio (y):</strong> El valor monetario registrado en ese día específico.</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled x-small mb-0">
+                                <li class="mb-2"><strong><i class="bi bi-search text-purple me-1"></i> Día a Consultar:</strong> El punto exacto en la línea de tiempo donde quieres estimar el precio.</li>
+                                <li><strong><i class="bi bi-bezier2 text-purple me-1"></i> Splines:</strong> Uniones de curvas suaves que evitan oscilaciones artificiales (Efecto Runge).</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -31,7 +71,7 @@ const EscenarioC = {
                     <div class="card shadow-sm">
                         <div class="card-header bg-dark-blue text-white d-flex justify-content-between align-items-center py-2">
                             <h6 class="m-0" style="font-size: 0.9rem;">Registro de Precios Dispersos</h6>
-                            <button class="btn btn-info btn-sm table-action-btn" onclick="EscenarioC.addRow()"><i class="bi bi-plus-lg"></i> Añadir</button>
+                            <button class="btn btn-purple btn-sm table-action-btn" onclick="EscenarioC.addRow()"><i class="bi bi-plus-lg"></i> Añadir</button>
                         </div>
                         <div class="card-body p-0">
                             <table class="table table-sm table-hover mb-0">
@@ -43,8 +83,8 @@ const EscenarioC = {
                             <div class="row g-3 align-items-center justify-content-center">
                                 <div class="col-auto"><label class="fw-bold small mb-0">Día a consultar:</label></div>
                                 <div class="col-auto" style="width: 80px;"><input type="number" id="predict-x" class="form-control form-control-sm text-center" value="12"></div>
-                                <div class="col-auto"><button class="btn btn-primary btn-sm px-3" onclick="EscenarioC.solve()"><i class="bi bi-graph-up me-1"></i>Calcular</button></div>
-                                <div class="col-auto"><button class="btn btn-outline-info btn-sm" onclick="EscenarioC.showAllAlgorithms()"><i class="bi bi-book me-1"></i>Fundamento</button></div>
+                                <div class="col-auto"><button class="btn btn-purple btn-sm px-3" onclick="EscenarioC.solve()"><i class="bi bi-graph-up me-1"></i>Calcular</button></div>
+                                <div class="col-auto"><button class="btn btn-outline-purple btn-sm" onclick="EscenarioC.showAllAlgorithms()"><i class="bi bi-book me-1"></i>Fundamento</button></div>
                                 <div class="col-auto"><button class="btn btn-outline-secondary btn-sm" onclick="EscenarioC.reset()"><i class="bi bi-arrow-counterclockwise"></i></button></div>
                             </div>
                         </div>
@@ -56,10 +96,10 @@ const EscenarioC = {
                 <div class="row g-3 mb-4">
                     <div class="col-md-4"><div class="card bg-light border-0 shadow-sm p-2 text-center border-bottom border-3 border-danger"><div class="x-small fw-bold text-muted">LAGRANGE</div><div class="h6 m-0 text-danger" id="res-lagrange">0.00</div></div></div>
                     <div class="col-md-4"><div class="card bg-light border-0 shadow-sm p-2 text-center border-bottom border-3 border-primary"><div class="x-small fw-bold text-muted">NEWTON</div><div class="h6 m-0 text-primary" id="res-newton">0.00</div></div></div>
-                    <div class="col-md-4"><div class="card bg-info-subtle border-0 shadow-sm p-2 text-center border-bottom border-3 border-info"><div class="x-small fw-bold text-info-emphasis">SPLINES</div><div class="h6 m-0 text-dark-blue" id="res-splines">0.00</div></div></div>
+                    <div class="col-md-4"><div class="card bg-purple-light border-0 shadow-sm p-2 text-center border-bottom border-3 border-purple"><div class="x-small fw-bold text-purple">SPLINES</div><div class="h6 m-0 text-dark-blue" id="res-splines">0.00</div></div></div>
                 </div>
                 <div class="card shadow-sm p-3 mb-4"><div style="height: 300px;"><canvas id="chart-c"></canvas></div></div>
-                <div class="card result-card shadow-sm p-4"><div id="interpretation-text-c"></div></div>
+                <div class="card result-card shadow-sm p-4"><div class="card border-0 bg-white p-2 small" id="interpretation-text-c"></div></div>
             </div>
         `;
         this.renderPoints();
@@ -83,9 +123,21 @@ const EscenarioC = {
     showAllAlgorithms() {
         const body = document.getElementById('algorithm-modal-body');
         body.innerHTML = `
-            <div class="mb-3"><h6 class="text-primary fw-bold">Lagrange</h6><p class="small">Usa polinomios base para crear una curva única que pasa por todos los puntos.</p></div>
-            <div class="mb-3"><h6 class="text-primary fw-bold">Newton</h6><p class="small">Usa diferencias divididas; es más eficiente para añadir nuevos datos.</p></div>
-            <div><h6 class="text-primary fw-bold">Splines Cúbicos</h6><p class="small">Usa trozos de curvas suaves, evitando oscilaciones irreales.</p></div>
+            <div class="mb-4">
+                <h5 class="text-primary fw-bold">Interpolación de Lagrange</h5>
+                <p class="small leading-relaxed">Imagina que quieres crear una sola fórmula que pase exactamente por todos tus puntos de precio. Lagrange lo logra sumando varios polinomios especiales que valen "1" en el punto que te interesa y "0" en todos los demás.
+                <br><br><strong>Uso en precios:</strong> Es elegante y matemáticamente perfecto para pocos puntos, pero puede volverse muy inestable (oscilar demasiado) si añades muchos registros.</p>
+            </div>
+            <div class="mb-4">
+                <h5 class="text-primary fw-bold">Interpolación de Newton</h5>
+                <p class="small leading-relaxed">Funciona de forma acumulativa usando "Diferencias Divididas". Es como construir una pared ladrillo a ladrillo; si añades un nuevo día con su precio, no tienes que rehacer todo el cálculo, solo añades un piso más.
+                <br><br><strong>Uso en precios:</strong> Es computacionalmente más eficiente que Lagrange cuando el registro de mercado crece constantemente.</p>
+            </div>
+            <div class="mb-0">
+                <h5 class="text-primary fw-bold">Splines Cúbicos</h5>
+                <p class="small leading-relaxed">Es el método más realista para la economía. En lugar de una sola curva gigante para todo el mes, une cada par de puntos con una "mini-curva" suave de tercer grado.
+                <br><br><strong>Uso en precios:</strong> Garantiza que la transición entre un día y otro sea fluida y natural, evitando saltos bruscos o curvas imposibles que otros métodos polinómicos podrían generar.</p>
+            </div>
         `;
         new bootstrap.Modal(document.getElementById('algorithmModal')).show();
     },
