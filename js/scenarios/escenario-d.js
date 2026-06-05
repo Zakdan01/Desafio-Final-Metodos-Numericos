@@ -171,22 +171,52 @@ const EscenarioD = {
     interpret(mejor, resT, resS13, resS38, n, h) {
         const actualS = mejor, iniR = this.points[0].y, per = this.points[n].x - this.points[0].x, spendW = iniR * per, loss = actualS - spendW;
         let met = resS38 ? "Simpson 3/8" : (resS13 ? "Simpson 1/3" : "Trapecio");
+        
         document.getElementById('interpretation-d').innerHTML = `
             <div class="analysis-box">
-                <h6 class="text-dark-blue mb-3 border-bottom pb-2 fw-bold">Significado de los Resultados</h6>
+                <h6 class="text-dark-blue mb-3 border-bottom pb-2 fw-bold">Análisis Procedimental del Gasto Acumulado</h6>
                 
-                <div class="row g-3 mb-4">
+                <div class="row g-2 mb-4">
                     <div class="col-12">
-                        <div class="p-3 bg-light border-start border-3 border-secondary">
-                            <ul class="x-small mb-0">
-                                <li><strong>Trapecio (${resT.toFixed(2)} Bs):</strong> Gasto bajo crecimiento lineal simple.</li>
-                                <li><strong>Simpson 1/3 (${resS13 ? resS13.toFixed(2) + ' Bs' : 'N/A'}):</strong> Refinamiento parabólico de la trayectoria.</li>
-                                <li><strong>Simpson 3/8 (${resS38 ? resS38.toFixed(2) + ' Bs' : 'N/A'}):</strong> Mayor precisión para modelado complejo.</li>
-                            </ul>
-                            <div class="mt-2 small fw-bold text-primary">
-                                <i class="bi bi-check-circle-fill me-1"></i> Método más preciso aplicado: ${met}
-                            </div>
+                        <div class="p-3 border-start border-4 border-success bg-light bg-opacity-50 rounded-end mb-2">
+                            <p class="mb-1 small">
+                                <span class="badge bg-success me-2">Regla del Trapecio</span>
+                                El gasto total acumulado calculado es de <strong>${resT.toFixed(2)} Bs</strong>.
+                            </p>
+                            <p class="x-small text-muted mb-0">
+                                <strong>• Proceso:</strong> Este resultado se obtuvo conectando cada registro diario con líneas rectas. Representa un <strong>escenario de crecimiento lineal</strong>; es el cálculo más conservador y el único aplicable a cualquier cantidad de días registrados.
+                            </p>
                         </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 border-start border-4 border-primary bg-light bg-opacity-50 rounded-end mb-2">
+                            <p class="mb-1 small">
+                                <span class="badge bg-primary me-2">Regla Simpson 1/3</span>
+                                El gasto total acumulado calculado es de <strong>${resS13 ? resS13.toFixed(2) + ' Bs' : 'No Aplicable'}</strong>.
+                            </p>
+                            <p class="x-small text-muted mb-0">
+                                <strong>• Proceso:</strong> Este valor se obtiene ajustando parábolas entre grupos de tres puntos. Logra capturar las <strong>curvaturas naturales del mercado</strong> con mayor fidelidad que el trapecio, siempre que se cuente con un número par de intervalos (n=${n}).
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 border-start border-4 border-warning bg-light bg-opacity-50 rounded-end mb-4">
+                            <p class="mb-1 small">
+                                <span class="badge bg-warning text-dark me-2">Regla Simpson 3/8</span>
+                                El gasto total acumulado calculado es de <strong>${resS38 ? resS38.toFixed(2) + ' Bs' : 'No Aplicable'}</strong>.
+                            </p>
+                            <p class="x-small text-muted mb-0">
+                                <strong>• Proceso:</strong> Es el modelo de mayor precisión para este escenario, utilizando polinomios cúbicos para seguir la tasa de gasto. Es la herramienta definitiva para <strong>auditorías de costos volátiles</strong> donde los precios cambian bruscamente día tras día.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-success border-0 shadow-sm d-flex align-items-center mb-4">
+                    <i class="bi bi-star-fill me-3 h4 mb-0"></i>
+                    <div>
+                        <strong class="d-block">Método Más Efectivo Aplicado: ${met}</strong>
+                        <span class="small">Basado en el número de intervalos (n=${n}), el sistema ha seleccionado a <strong>${met}</strong> como la fuente de verdad. Este valor es el que debe usarse para <strong>cuantificar oficialmente la pérdida de poder adquisitivo</strong> y ajustar los presupuestos de ayuda social.</span>
                     </div>
                 </div>
 

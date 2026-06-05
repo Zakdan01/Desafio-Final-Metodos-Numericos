@@ -168,9 +168,27 @@ const EscenarioA = {
         let blocked = []; A.forEach((r, i) => r.forEach((v, j) => { if(v===0) blocked.push(`D${i+1}→Z${j+1}`); }));
         let isDom = A.every((r, i) => Math.abs(r[i]) > r.reduce((s, v, j) => i !== j ? s + Math.abs(v) : s, 0));
 
+        const ordinales = ["primer", "segundo", "tercer", "cuarto", "quinto", "sexto", "séptimo", "octavo", "noveno", "décimo"];
+        
         document.getElementById('interpretation-text').innerHTML = `
-            <h6 class="fw-bold mb-3 border-bottom pb-1 text-dark-blue">Análisis de Distribución</h6>
-            <div class="row g-2 mb-4">${res.x.map((v, i) => `<div class="col-12"><div class="p-1 border-start border-3 border-info ps-2"><strong>Distribuidor ${i+1} (${v.toFixed(2)}):</strong> Cantidad exacta a despachar para cubrir la demanda.</div></div>`).join('')}</div>
+            <h6 class="fw-bold mb-3 border-bottom pb-2 text-dark-blue">Análisis Procedimental de Resultados</h6>
+            <div class="row g-2 mb-4">
+                ${res.x.map((v, i) => {
+                    const ord = ordinales[i] || `${i+1}º`;
+                    return `
+                    <div class="col-12">
+                        <div class="p-3 border-start border-4 border-primary bg-light bg-opacity-50 rounded-end mb-2">
+                            <p class="mb-1 small">
+                                <span class="badge bg-primary me-2">Variable x${i+1}</span>
+                                El <strong>${ord} valor</strong> calculado (<strong>${v.toFixed(2)} ${unit}</strong>) significa que esta es la cantidad óptima de recurso que debe ser asignada a la <strong>Zona ${i+1}</strong>.
+                            </p>
+                            <p class="x-small text-muted mb-0">
+                                <strong>• Uso del Dato:</strong> Este valor se usará para <strong>emitir la Orden de Carga oficial</strong>; es el número que el transportista recibirá en su hoja de ruta para garantizar que la Zona ${i+1} alcance su punto de equilibrio operativo sin generar desperdicios.
+                            </p>
+                        </div>
+                    </div>`;
+                }).join('')}
+            </div>
 
             <h6 class="fw-bold small text-uppercase mb-3 text-dark-blue border-bottom pb-1">Respuestas al Desafío Técnico</h6>
             <div class="mb-3">

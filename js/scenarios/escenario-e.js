@@ -160,27 +160,67 @@ const EscenarioE = {
 
     interpret(root, iters, error, tol, m, fnK) {
         const fnName = this.functions[fnK].name;
-        let sig = "", soc = "", met = "";
-        if (fnK === 'precio') { sig = `Equilibrio en ${root.toFixed(2)} Bs.`; soc = "Superar este valor dispara crisis de demanda."; }
-        else if (fnK === 'stock') { sig = `Agotamiento en día ${root.toFixed(2)}.`; soc = "Fecha límite para nuevos suministros."; }
-        else { sig = `Punto de quiebre en ${root.toFixed(2)}.`; soc = "Permite prevenir disturbios sociales."; }
+        let sig = "", soc = "", metTitle = "", metDesc = "", metProcess = "";
+        
+        if (fnK === 'precio') { 
+            sig = `Equilibrio en ${root.toFixed(2)} Bs.`; 
+            soc = "Superar este valor dispara una crisis de demanda insostenible."; 
+        } else if (fnK === 'stock') { 
+            sig = `Agotamiento en el día ${root.toFixed(2)}.`; 
+            soc = "Esta es la fecha límite crítica para reponer suministros antes del quiebre total."; 
+        } else { 
+            sig = `Punto de quiebre en ${root.toFixed(2)} unidades.`; 
+            soc = "Superar este umbral indica una probabilidad alta de disturbios sociales."; 
+        }
 
-        if (m === 'biseccion') met = `Bisección acorraló la raíz en ${iters} pasos dividiendo el error por mitad.`;
-        else if (m === 'newton') met = `Newton-Raphson descendió velozmente en ${iters} pasos usando la derivada.`;
-        else met = `La Secante proyectó la tendencia en ${iters} pasos usando registros anteriores.`;
+        if (m === 'biseccion') {
+            metTitle = "Búsqueda por Bisección";
+            metDesc = `Se encontró el umbral crítico en <strong>${iters} iteraciones</strong> mediante la división sistemática del intervalo.`;
+            metProcess = "Este método es el más seguro; no importa qué tan compleja sea la crisis, si hay una solución entre los límites elegidos, la Bisección la encontrará 'acorralándola' paso a paso.";
+        } else if (m === 'newton') {
+            metTitle = "Búsqueda por Newton-Raphson";
+            metDesc = `Se detectó el punto de no retorno en solo <strong>${iters} iteraciones</strong> usando la pendiente de la curva.`;
+            metProcess = "Es el método de mayor velocidad. Utiliza la derivada para proyectar exactamente dónde ocurrirá el colapso, lo que permite obtener resultados precisos en tiempo récord.";
+        } else {
+            metTitle = "Búsqueda por la Secante";
+            metDesc = `El umbral se localizó en <strong>${iters} iteraciones</strong> proyectando la tendencia entre dos registros previos.`;
+            metProcess = "Es ideal para modelos donde no conocemos la fórmula exacta para derivar. Estima la 'velocidad de la crisis' basándose en los últimos cambios observados.";
+        }
 
         document.getElementById('interpretation-e').innerHTML = `
-            <h6 class="text-dark-blue fw-bold mb-3 border-bottom pb-1">Interpretación del Escenario</h6>
-            <div class="p-3 bg-light border-start border-3 border-secondary mb-4">
-                <p class="mb-1 small"><strong>Análisis del Método:</strong></p>
-                <p class="x-small mb-0 text-muted">${met}</p>
+            <h6 class="text-dark-blue fw-bold mb-3 border-bottom pb-2">Análisis Procedimental de Umbrales</h6>
+            
+            <div class="row g-2 mb-4">
+                <div class="col-12">
+                    <div class="p-3 border-start border-4 border-warning bg-light bg-opacity-50 rounded-end mb-4">
+                        <p class="mb-1 small">
+                            <span class="badge bg-warning text-dark me-2">${metTitle}</span>
+                            Resultado: <strong>${sig}</strong>
+                        </p>
+                        <p class="x-small text-secondary mb-1">
+                            <strong>• Proceso:</strong> ${metDesc}
+                        </p>
+                        <p class="x-small text-muted mb-0">
+                            <strong>• Mérito del Método:</strong> ${metProcess}
+                        </p>
+                    </div>
+                </div>
             </div>
+
+            <div class="alert alert-warning border-0 shadow-sm d-flex align-items-center mb-4">
+                <i class="bi bi-star-fill text-dark-orange me-3 h4 mb-0"></i>
+                <div>
+                    <strong class="d-block text-dark-orange">Método Más Efectivo: Newton-Raphson</strong>
+                    <span class="small text-dark">Para la detección rápida de crisis, <strong>Newton-Raphson</strong> es superior debido a su convergencia cuadrática. En situaciones de emergencia donde cada segundo cuenta, su capacidad para hallar la raíz con un error de ${error.toExponential(1)} en poquísimos pasos lo hace la herramienta de elección para sistemas de alerta temprana.</span>
+                </div>
+            </div>
+
             <h6 class="text-dark-blue mb-3 border-bottom pb-1 text-uppercase fw-bold small">Respuestas al Desafío Técnico</h6>
             <div class="mb-3 small"><strong>• ¿Cuál es el umbral detectado?:</strong> ${sig}</div>
-            <div class="mb-3 small"><strong>• ¿Qué método fue más rápido?:</strong> ${m.toUpperCase()} (${iters} iters). Newton suele liderar.</div>
+            <div class="mb-3 small"><strong>• ¿Qué tan rápido fue el hallazgo?:</strong> El método ${m.toUpperCase()} necesitó ${iters} pasos para alcanzar la tolerancia de ${tol}.</div>
             <div class="mb-3 small"><strong>• ¿Significado social?:</strong> ${soc}</div>
-            <div class="mb-3 small"><strong>• ¿Es confiable?:</strong> Sí, error de ${error.toExponential(2)} < tol.</div>
-            <div class="small"><strong>• ¿Influencia de tolerancia?:</strong> Un valor menor (ej. 1e-6) asegura mayor precisión contra falsas alarmas.</div>
+            <div class="mb-3 small"><strong>• ¿Es confiable?:</strong> Sí, el error final de ${error.toExponential(2)} es menor a la tolerancia permitida.</div>
+            <div class="small"><strong>• ¿Influencia de tolerancia?:</strong> Un valor menor asegura que el equipo de emergencia no actúe ante "falsas alarmas" o ruidos en los datos.</div>
         `;
     }
 };

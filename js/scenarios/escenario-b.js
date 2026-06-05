@@ -313,16 +313,47 @@ const EscenarioB = {
             <div class="analysis-box">
                 <h6 class="text-dark-blue mb-3 border-bottom pb-2 fw-bold">Interpretación de los Modelos de Predicción</h6>
                 
-                <div class="row g-3 mb-4">
+                <div class="row g-2 mb-4">
                     <div class="col-12">
-                        <div class="p-3 bg-light border-start border-3 border-secondary">
-                            <p class="mb-2 small"><strong>¿Qué indican los valores finales?</strong></p>
-                            <ul class="x-small mb-0">
-                                <li><strong>Euler:</strong> Tendencia básica. Útil para una primera aproximación rápida.</li>
-                                <li><strong>Heun:</strong> Trayectoria corregida que reduce el error sistemático de Euler.</li>
-                                <li><strong>Runge-Kutta:</strong> Modelo de alta fidelidad, base para la toma de decisiones críticas.</li>
-                            </ul>
+                        <div class="p-3 border-start border-4 border-danger bg-light bg-opacity-50 rounded-end mb-2">
+                            <p class="mb-1 small">
+                                <span class="badge bg-danger me-2">Predicción Euler</span>
+                                El valor final proyectado (<strong>${euler[euler.length-1].toFixed(4)} unidades</strong>) representa el stock remanente estimado mediante una extrapolación lineal simple.
+                            </p>
+                            <p class="x-small text-muted mb-0">
+                                <strong>• Causa del Resultado:</strong> Este número se obtuvo siguiendo la pendiente inicial de cada día sin correcciones; es el modelo más optimista o pesimista dependiendo de la curvatura, pero sirve como <strong>punto de referencia rápido</strong> para escenarios de baja complejidad.
+                            </p>
                         </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 border-start border-4 border-primary bg-light bg-opacity-50 rounded-end mb-2">
+                            <p class="mb-1 small">
+                                <span class="badge bg-primary me-2">Predicción Heun</span>
+                                El valor final proyectado (<strong>${heun[heun.length-1].toFixed(4)} unidades</strong>) indica un nivel de reserva ajustado mediante el promedio de dos tendencias.
+                            </p>
+                            <p class="x-small text-muted mb-0">
+                                <strong>• Causa del Resultado:</strong> Al promediar la pendiente al inicio y al final del paso, este método "corrige" la dirección de Euler, eliminando gran parte del error sistemático y proporcionando una base sólida para <strong>alertas tempranas</strong> de desabastecimiento.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 border-start border-4 border-info bg-light bg-opacity-50 rounded-end mb-4">
+                            <p class="mb-1 small">
+                                <span class="badge bg-info me-2">Predicción RK4</span>
+                                El valor final proyectado (<strong>${rk4[rk4.length-1].toFixed(4)} unidades</strong>) es el resultado de mayor fidelidad técnica, representando el estado más probable de la reserva física.
+                            </p>
+                            <p class="x-small text-muted mb-0">
+                                <strong>• Causa del Resultado:</strong> Este valor se obtuvo mediante el pesaje de 4 muestras estratégicas de la tasa de consumo. Debido a su precisión superior, este es el dato que se usará para <strong>autorizar medidas de racionamiento obligatorias</strong> o declarar el estado de emergencia.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-primary border-0 shadow-sm d-flex align-items-center mb-4">
+                    <i class="bi bi-star-fill me-3 h4 mb-0"></i>
+                    <div>
+                        <strong class="d-block">Método Más Efectivo: Runge-Kutta de 4to Orden (RK4)</strong>
+                        <span class="small">Técnicamente, el <strong>RK4</strong> es el ganador absoluto en precisión. A diferencia de Euler (lineal) o Heun (ajustado), el RK4 minimiza el error acumulado a niveles insignificantes, convirtiéndolo en el único modelo de esta lista capaz de simular la complejidad de un vaciado de reservas real con fiabilidad científica.</span>
                     </div>
                 </div>
 

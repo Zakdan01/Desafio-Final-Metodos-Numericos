@@ -216,10 +216,50 @@ const EscenarioC = {
         const maxP = Math.max(...this.points.map(p => p.y)), minP = Math.min(...this.points.map(p => p.y)), trend = this.points[this.points.length-1].y > this.points[0].y ? 'ALCISTA' : 'A LA BAJA';
         document.getElementById('interpretation-text-c').innerHTML = `
             <div class="analysis-box">
-                <h6 class="text-dark-blue mb-3 border-bottom pb-2 fw-bold">Análisis de Interpolación</h6>
-                <div class="p-3 bg-light border-start border-3 border-secondary mb-4">
-                    <p class="mb-1 small"><strong>¿Qué indican los métodos?</strong></p>
-                    <p class="x-small mb-0 text-muted">Lagrange y Newton crean un modelo global exacto en los puntos conocidos. Splines Cúbicos ofrece la trayectoria más realista al unir los puntos con curvas suaves independientes por tramo.</p>
+                <h6 class="text-dark-blue mb-3 border-bottom pb-2 fw-bold">Análisis Procedimental de Precios</h6>
+                
+                <div class="row g-2 mb-4">
+                    <div class="col-12">
+                        <div class="p-3 border-start border-4 border-danger bg-light bg-opacity-50 rounded-end mb-2">
+                            <p class="mb-1 small">
+                                <span class="badge bg-danger me-2">Modelo Lagrange</span>
+                                El precio estimado para el día <strong>${px}</strong> es de <strong>${yL.toFixed(2)} Bs</strong>.
+                            </p>
+                            <p class="x-small text-muted mb-0">
+                                <strong>• Proceso:</strong> Este valor se obtuvo mediante un polinomio global de grado ${this.points.length - 1}. Aunque es exacto en los puntos registrados, su tendencia puede ser errática (oscilante) debido al <em>Fenómeno de Runge</em> al intentar unir todos los datos en una sola curva rígida.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 border-start border-4 border-primary bg-light bg-opacity-50 rounded-end mb-2">
+                            <p class="mb-1 small">
+                                <span class="badge bg-primary me-2">Modelo Newton</span>
+                                El precio estimado para el día <strong>${px}</strong> es de <strong>${yN.toFixed(2)} Bs</strong>.
+                            </p>
+                            <p class="x-small text-muted mb-0">
+                                <strong>• Proceso:</strong> Obtenido mediante diferencias divididas de forma incremental. Al igual que Lagrange, ofrece una visión global del mes, pero es el método ideal si se planea <strong>añadir nuevos registros diarios</strong> sin recalculitarlos desde cero.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 border-start border-4 border-purple bg-light bg-opacity-50 rounded-end mb-4">
+                            <p class="mb-1 small">
+                                <span class="badge badge-purple me-2 text-white">Modelo Splines</span>
+                                El precio estimado para el día <strong>${px}</strong> es de <strong>${yS.toFixed(2)} Bs</strong>.
+                            </p>
+                            <p class="x-small text-muted mb-0">
+                                <strong>• Proceso:</strong> Este resultado proviene de una reconstrucción por tramos usando curvas cúbicas suaves. Asegura que la transición de precios entre días sea natural y evita los saltos bruscos artificiales de los modelos anteriores.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert bg-purple-light border-purple border-0 shadow-sm d-flex align-items-center mb-4">
+                    <i class="bi bi-star-fill text-purple me-3 h4 mb-0"></i>
+                    <div>
+                        <strong class="d-block text-purple">Método Más Efectivo: Splines Cúbicos</strong>
+                        <span class="small text-dark">Para el mercado de precios, los <strong>Splines</strong> son la opción superior. Al modelar el comportamiento tramo por tramo, evitan que un precio extremo en el día 1 afecte erróneamente la predicción del día 30, logrando la <strong>trayectoria económica más realista</strong>.</span>
+                    </div>
                 </div>
 
                 <h6 class="text-dark-blue mb-3 border-bottom pb-2 text-uppercase fw-bold" style="font-size: 0.85rem;">Respuestas al Desafío Técnico</h6>
